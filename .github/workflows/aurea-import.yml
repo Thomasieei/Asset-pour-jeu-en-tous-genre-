@@ -1,0 +1,31 @@
+name: Aurea temporary asset import
+on:
+  push:
+    branches: ['work/aurea-v11-import']
+    paths: ['.github/workflows/aurea-import.yml']
+permissions:
+  contents: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch public free-for-game-use models for Aurea
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p aurea-import/assets aurea-import/vendor
+          cd aurea-import
+          for f in vale-shieldmaiden gloom-stalker hollow-warden environment-town environment-hall environment-vault arming-sword warden-greatsword; do
+            curl --fail --location --retry 2 --max-time 60 "https://assetyard.dev/pack/files/$f.glb" -o "assets/$f.glb"
+          done
+          curl --fail --location --retry 2 --max-time 60 https://assetyard.dev/pack/ -o SOURCE.html
+          curl --fail --location --retry 2 --max-time 60 https://assetyard.dev/licenses/ -o LICENSE-NOTICES.html
+          npm pack three@0.180.0 --pack-destination vendor
+          sha256sum assets/* > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aurea-import-temporary
+          path: aurea-import/
+          retention-days: 1
+          if-no-files-found: error
