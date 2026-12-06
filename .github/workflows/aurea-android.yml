@@ -1,0 +1,114 @@
+name: Aurea Android wrapper build
+on:
+  push:
+    branches: ['work/aurea-v11-import']
+    paths: ['.github/workflows/aurea-android.yml']
+permissions:
+  contents: read
+jobs:
+  wrapper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Build offline Android WebView wrapper (no game source published)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/aurea/app/src/main/java/fr/studiogame/aurea /tmp/aurea/app/src/main/assets
+          cd /tmp/aurea
+          cat > settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
+          rootProject.name = 'Aurea'
+          include ':app'
+          EOF
+          cat > build.gradle <<'EOF'
+          plugins { id 'com.android.application' version '8.7.3' apply false }
+          EOF
+          cat > app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' }
+          android {
+            namespace 'fr.studiogame.aurea'
+            compileSdk 35
+            defaultConfig {
+              applicationId 'fr.studiogame.aurea.art'
+              minSdk 24
+              targetSdk 35
+              versionCode 3
+              versionName '1.2.0'
+            }
+            buildTypes { release { minifyEnabled false } }
+            compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+          }
+          EOF
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <application android:allowBackup="false" android:label="Auréa" android:hardwareAccelerated="true" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" android:usesCleartextTraffic="false">
+              <activity android:name=".MainActivity" android:screenOrientation="sensorLandscape" android:configChanges="keyboardHidden|orientation|screenSize" android:exported="true">
+                <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          EOF
+          cat > app/src/main/java/fr/studiogame/aurea/MainActivity.java <<'EOF'
+          package fr.studiogame.aurea;
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.view.View;
+          import android.view.WindowManager;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebResourceResponse;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import java.io.ByteArrayInputStream;
+          import java.io.IOException;
+          import java.nio.charset.StandardCharsets;
+          public final class MainActivity extends Activity {
+            private WebView web;
+            private static final String HOST="aurea.local", URL="https://"+HOST+"/index.html";
+            @Override public void onCreate(Bundle state) {
+              super.onCreate(state); getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); immersive();
+              web = new WebView(this);web.setBackgroundColor(0xff101a20);
+              web.getSettings().setJavaScriptEnabled(true);web.getSettings().setDomStorageEnabled(true);
+              web.getSettings().setAllowFileAccess(false);web.getSettings().setAllowContentAccess(false);
+              web.getSettings().setMediaPlaybackRequiresUserGesture(true);web.getSettings().setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+              web.setWebViewClient(new WebViewClient() {
+                @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){return !URL.equals(r.getUrl().toString());}
+                @Override public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest r){
+                  String p=r.getUrl().getPath();
+                  if(!"https".equals(r.getUrl().getScheme())||!HOST.equals(r.getUrl().getHost())||p==null||p.contains("..")||!p.startsWith("/"))return missing();
+                  p=p.substring(1);if(p.isEmpty())p="index.html";
+                  if(!p.equals("index.html")&&!p.startsWith("assets/")&&!p.startsWith("node_modules/three/"))return missing();
+                  try {String mime=p.endsWith(".html")?"text/html":p.endsWith(".js")||p.endsWith(".mjs")?"application/javascript":p.endsWith(".json")?"application/json":p.endsWith(".glb")?"model/gltf-binary":p.endsWith(".wasm")?"application/wasm":p.endsWith(".png")?"image/png":p.endsWith(".jpg")?"image/jpeg":"application/octet-stream";return new WebResourceResponse(mime,mime.startsWith("text/")||mime.equals("application/javascript")?"UTF-8":null,getAssets().open(p));}catch(IOException e){return missing();}
+                }
+              });
+              setContentView(web);web.loadUrl(URL);
+            }
+            private WebResourceResponse missing(){return new WebResourceResponse("text/plain","UTF-8",404,"Not Found",null,new ByteArrayInputStream("Missing asset".getBytes(StandardCharsets.UTF_8)));}
+            private void immersive(){getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);}
+            @Override public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);if(focus)immersive();}
+            @Override protected void onPause(){if(web!=null){web.evaluateJavascript("if(window.saveGame)window.saveGame()",null);web.onPause();}super.onPause();}
+            @Override protected void onResume(){super.onResume();if(web!=null)web.onResume();}
+            @Override protected void onDestroy(){if(web!=null){web.destroy();web=null;}super.onDestroy();}
+          }
+          EOF
+          gradle --no-daemon assembleRelease
+          mkdir -p /tmp/aurea-output
+          cp app/build/outputs/apk/release/app-release-unsigned.apk /tmp/aurea-output/
+          B="$ANDROID_HOME/build-tools/35.0.0"
+          if [ ! -x "$B/zipalign" ]; then B="$(find "$ANDROID_HOME/build-tools" -name zipalign -printf '%h\n' | sort -V | tail -1)"; fi
+          cp "$B/zipalign" "$B/lib/apksigner.jar" "$B/aapt" /tmp/aurea-output/
+          cp app/src/main/java/fr/studiogame/aurea/MainActivity.java /tmp/aurea-output/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aurea-android-wrapper
+          path: /tmp/aurea-output/
+          retention-days: 1
+          if-no-files-found: error
