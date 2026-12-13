@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Pierrefeu</title>
+<meta name="claude:search" content="Pierrefeu, un petit village médiéval en 3D à explorer sur téléphone. On se promène dans les rues, on entre dans les maisons, la taverne, la forge et l'échoppe de potions, et on croise des villageois animés qui saluent, boivent, s'assoient et travaillent. Monde ouvert façon RPG low-poly.">
+<meta name="theme-color" content="#2b1d12">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:#2b1d12;color:#3a2412;font-family:"Trebuchet MS",ui-rounded,system-ui,sans-serif;overscroll-behavior:none}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#load{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 40%,#5a3a1e,#1d130b 75%);color:#f6e3bf;text-align:center;padding:24px}
+#load h1{font-size:clamp(44px,13vw,84px);letter-spacing:.04em;color:#ffe3a0;text-shadow:0 3px 0 #7a4410,0 0 30px rgba(255,170,60,.5);font-weight:900}
+#load p{opacity:.85;max-width:340px;line-height:1.4}
+#lbar{width:min(80vw,340px);height:14px;border-radius:9px;background:#2a1a0c;border:2px solid #8a5a2a;overflow:hidden}
+#lfill{height:100%;width:0;background:linear-gradient(90deg,#ff9a3a,#ffd77a);transition:width .2s}
+#lpct{font-weight:900;color:#ffd77a}
+#go{display:none;border:none;font:inherit;font-weight:900;font-size:22px;padding:14px 46px;border-radius:14px;color:#3a1a04;background:linear-gradient(#ffe6a0,#ffae45);box-shadow:0 5px 0 #8a4a10,0 0 24px rgba(255,170,60,.5)}
+.hud{position:fixed;z-index:10;pointer-events:none}
+#topL{left:10px;top:calc(env(safe-area-inset-top) + 10px);display:flex;gap:8px;align-items:center}
+.plate{background:linear-gradient(#f6e6c4,#e3c996);border:3px solid #7a4a22;border-radius:12px;box-shadow:0 3px 0 #4a2a10;padding:5px 11px;font-weight:900;font-size:14px;color:#4a2a10}
+#place{transition:opacity .4s}
+#map{right:10px;top:calc(env(safe-area-inset-top) + 10px);width:118px;height:118px;border-radius:50%;border:4px solid #7a4a22;box-shadow:0 3px 0 #4a2a10;overflow:hidden;background:#6a9a4a}
+#map canvas{width:100%;height:100%}
+#act{right:16px;bottom:calc(env(safe-area-inset-bottom) + 26px);display:flex;flex-direction:column;gap:12px;align-items:flex-end;pointer-events:auto}
+.rb{border:none;font:inherit;font-weight:900;color:#4a2a10;background:radial-gradient(circle at 35% 30%,#fff4d8,#e8c78a);border:3px solid #7a4a22;box-shadow:0 4px 0 #4a2a10;border-radius:50%;width:64px;height:64px;font-size:12px;line-height:1.05;display:flex;align-items:center;justify-content:center;text-align:center}
+.rb:active{transform:translateY(3px);box-shadow:0 1px 0 #4a2a10}
+.rb.big{width:84px;height:84px;font-size:14px;background:radial-gradient(circle at 35% 30%,#fff1b0,#ffb547)}
+.rb.hide{display:none}
+#dlg{z-index:20;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);width:min(94vw,520px);pointer-events:auto;display:none}
+#dlg .box{background:linear-gradient(#f9ecd0,#ecd3a2);border:4px solid #7a4a22;border-radius:16px;box-shadow:0 5px 0 #4a2a10,0 10px 30px rgba(0,0,0,.4);padding:12px 14px}
+#dlg .who{display:inline-block;margin:-26px 0 6px;background:#7a4a22;color:#ffe9b8;font-weight:900;padding:4px 12px;border-radius:10px;font-size:15px}
+#dlg .txt{font-size:16px;line-height:1.4;min-height:44px}
+#dlg .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#dlg button{border:none;font:inherit;font-weight:900;font-size:14px;padding:9px 13px;border-radius:10px;color:#4a2a10;background:linear-gradient(#fff6dc,#f0cf8e);border:2px solid #7a4a22;box-shadow:0 3px 0 #4a2a10}
+#inv{left:10px;top:calc(env(safe-area-inset-top) + 52px);display:flex;gap:6px}
+#hint{left:50%;top:40%;transform:translateX(-50%);color:#fff;font-weight:900;text-shadow:0 2px 4px #000;font-size:15px;text-align:center;transition:opacity 1s;width:80vw}
+#stick{position:fixed;z-index:9;width:120px;height:120px;border-radius:50%;border:3px solid rgba(255,240,210,.5);background:rgba(40,25,10,.18);display:none;pointer-events:none}
+#knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff4d8,#e0b870);border:3px solid #7a4a22}
+#fps{right:10px;bottom:6px;color:#fff;font:12px monospace;text-shadow:0 1px 2px #000}
+</style>
+</head>
+<body>
+<div id="load"><h1>Pierrefeu</h1><p>Un petit village au cœur d'une grande forêt. Promène-toi, entre dans les maisons, salue les villageois.</p><div id="lbar"><div id="lfill"></div></div><div id="lpct">Chargement…</div><button id="go">Entrer au village</button></div>
+<canvas id="gl"></canvas>
+<div class="hud" id="topL"><div class="plate" id="place">Pierrefeu</div></div>
+<div class="hud" id="inv"><div class="plate" id="gold">25 or</div><div class="plate" id="pots" style="display:none"></div></div>
+<div class="hud" id="map"><canvas id="mapc" width="236" height="236"></canvas></div>
+<div class="hud" id="act">
+ <button class="rb hide" id="bTalk">Parler</button>
+ <button class="rb hide" id="bSit">S'asseoir</button>
+ <button class="rb" id="bWave">Saluer</button>
+ <button class="rb big" id="bRun">Courir</button>
+</div>
+<div class="hud" id="dlg"><div class="box"><div class="who" id="dWho"></div><div class="txt" id="dTxt"></div><div class="opts" id="dOpts"></div></div></div>
+<div class="hud" id="hint">Glisse à gauche pour marcher · glisse à droite pour tourner la caméra</div>
+<div id="stick"><div id="knob"></div></div>
+<div class="hud" id="fps"></div>
+<script type="importmap">{"imports":{"three":"./lib/three/build/three.module.min.js","three/addons/":"./lib/three/examples/jsm/"}}</script>
+<script type="module" src="game.js"></script>
+</body>
+</html>
