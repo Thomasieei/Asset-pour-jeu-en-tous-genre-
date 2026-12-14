@@ -9,7 +9,7 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{height:100%;overflow:hidden;background:#2b1d12;color:#3a2412;font-family:"Trebuchet MS",ui-rounded,system-ui,sans-serif;overscroll-behavior:none}
-canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+canvas#gl{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
 #load{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 40%,#5a3a1e,#1d130b 75%);color:#f6e3bf;text-align:center;padding:24px}
 #load h1{font-size:clamp(44px,13vw,84px);letter-spacing:.04em;color:#ffe3a0;text-shadow:0 3px 0 #7a4410,0 0 30px rgba(255,170,60,.5);font-weight:900}
 #load p{opacity:.85;max-width:340px;line-height:1.4}
@@ -38,16 +38,66 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-acti
 #hint{left:50%;top:40%;transform:translateX(-50%);color:#fff;font-weight:900;text-shadow:0 2px 4px #000;font-size:15px;text-align:center;transition:opacity 1s;width:80vw}
 #stick{position:fixed;z-index:9;width:120px;height:120px;border-radius:50%;border:3px solid rgba(255,240,210,.5);background:rgba(40,25,10,.18);display:none;pointer-events:none}
 #knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff4d8,#e0b870);border:3px solid #7a4a22}
+
+#obj{left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 10px);max-width:58vw;text-align:center;font-size:13px;display:none}
+#obj b{display:block;font-size:10px;letter-spacing:.06em;color:#8a5a2a}
+#logs{left:10px;top:calc(env(safe-area-inset-top) + 94px);display:none;align-items:center;gap:6px}
+#logs img{width:30px;height:30px}
+#hpw{left:10px;top:calc(env(safe-area-inset-top) + 140px);width:130px;height:12px;border-radius:8px;background:#3a1a0a;border:2px solid #7a4a22;overflow:hidden;display:none}
+#hpf{height:100%;width:100%;background:linear-gradient(#ff8a7a,#d8342a)}
+#bPow{display:none;position:relative;width:84px;height:84px;background:radial-gradient(circle at 35% 30%,#e9fdff,#6fd0ea);border-color:#21607a;box-shadow:0 4px 0 #123848,0 0 22px rgba(120,230,255,.7);color:#08313f}
+#bPow svg{width:52px;height:52px}
+#bPow .cd{position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(10,30,40,.55) var(--p,0%),transparent 0)}
+#bChop{display:none;background:radial-gradient(circle at 35% 30%,#fff1b0,#ffb547);width:84px;height:84px}
+#timing{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 130px);width:min(70vw,300px);height:22px;border-radius:12px;background:#3a2412;border:3px solid #7a4a22;display:none;overflow:hidden}
+#tzone{position:absolute;top:0;bottom:0;left:40%;width:22%;background:rgba(110,220,90,.75)}
+#tperf{position:absolute;top:0;bottom:0;left:47%;width:8%;background:rgba(255,240,120,.95)}
+#tneedle{position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2px;background:#fff;box-shadow:0 0 6px #fff;left:0}
+#think{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 150px);width:min(88vw,460px);text-align:center;color:#fff;font-style:italic;font-weight:700;font-size:16px;text-shadow:0 2px 6px #000,0 0 2px #000;opacity:0;transition:opacity .5s}
+#big{left:0;right:0;top:34%;text-align:center;font-weight:900;font-size:clamp(38px,12vw,72px);color:#fff1d0;text-shadow:0 4px 0 #7a1a10,0 0 30px rgba(255,80,40,.8);opacity:0;transition:opacity .3s,transform .3s;transform:scale(.8)}
+#big.on{opacity:1;transform:scale(1)}
+#flash{position:fixed;inset:0;z-index:15;pointer-events:none;background:radial-gradient(ellipse at center,transparent 40%,rgba(200,20,20,.55));opacity:0;transition:opacity .25s}
+.ov{position:fixed;inset:0;z-index:40;display:none;overflow:auto;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px}
+#loot{background:rgba(20,12,6,.72)}
+#loot .bag{width:150px;height:150px;position:relative;animation:bagIn .6s cubic-bezier(.2,1.5,.4,1)}
+@keyframes bagIn{from{transform:scale(.2) rotate(-20deg);opacity:0}}
+#loot .items{display:flex;gap:14px;margin-top:18px}
+#loot .it{width:110px;padding:10px;border-radius:14px;background:linear-gradient(#f9ecd0,#ecd3a2);border:3px solid #7a4a22;box-shadow:0 4px 0 #4a2a10;font-weight:900;color:#4a2a10;font-size:13px;opacity:0;animation:itIn .5s forwards}
+#loot .it img{width:70px;height:70px;display:block;margin:0 auto 4px}
+#loot .it.glow{border-color:#ffd24a;box-shadow:0 4px 0 #8a5a10,0 0 24px #ffd24a;animation:itIn .5s forwards,pulse 1.2s infinite .5s}
+@keyframes itIn{from{opacity:0;transform:translateY(20px) scale(.6)}to{opacity:1;transform:none}}
+@keyframes pulse{50%{transform:scale(1.07)}}
+#book{background:radial-gradient(ellipse at center,#2a1a40,#07040e 75%);overflow:hidden}
+#rays{position:absolute;left:50%;top:45%;width:180vmax;height:180vmax;margin:-90vmax;background:repeating-conic-gradient(from 0deg,rgba(255,230,150,.16) 0 6deg,transparent 6deg 18deg);animation:spin 14s linear infinite;opacity:0;transition:opacity 1.2s}
+@keyframes spin{to{transform:rotate(360deg)}}
+#bookImg{width:min(52vw,240px,34vh);position:relative;filter:drop-shadow(0 0 30px rgba(255,210,120,.6));transition:transform .6s}
+#bookImg.shake{animation:shk .08s infinite}
+@keyframes shk{0%{transform:translate(2px,0) rotate(1deg)}50%{transform:translate(-2px,1px) rotate(-1deg)}}
+.rune{position:absolute;left:50%;top:45%;width:10px;height:10px;border-radius:50%;background:#bff6ff;box-shadow:0 0 12px #7fe8ff,0 0 24px #7fe8ff;pointer-events:none}
+#bookT{position:relative;margin-top:22px;opacity:0;transition:opacity 1s,transform 1s;transform:translateY(16px)}
+#bookT.on{opacity:1;transform:none}
+#bookT small{display:block;color:#ffd77a;font-weight:900;letter-spacing:.12em;font-size:14px}
+#bookT h2{font-size:clamp(36px,10vw,60px);font-weight:900;background:linear-gradient(#ffffff,#9ff0ff 60%,#3fb6e0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px rgba(120,230,255,.7))}
+#bookT p{color:#e8dcff;max-width:340px;margin:8px auto 0;line-height:1.4}
+.ovbtn{margin-top:18px;border:none;font:inherit;font-weight:900;font-size:18px;padding:12px 34px;border-radius:14px;color:#3a1a04;background:linear-gradient(#ffe6a0,#ffae45);box-shadow:0 5px 0 #8a4a10}
+#endc{background:rgba(10,6,3,.85);color:#f6e3bf}
+#endc h2{font-size:clamp(30px,9vw,52px);color:#ffe3a0;text-shadow:0 3px 0 #7a4410}
+#endc p{max-width:360px;line-height:1.45;margin-top:10px;opacity:.9}
+#marker{position:fixed;z-index:9;pointer-events:none;color:#ffd24a;font-weight:900;font-size:13px;text-shadow:0 2px 3px #000;transform:translate(-50%,-100%);text-align:center;display:none}
+#marker i{display:block;width:0;height:0;margin:2px auto 0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:14px solid #ffd24a;filter:drop-shadow(0 2px 2px #000)}
+
 #fps{right:10px;bottom:6px;color:#fff;font:12px monospace;text-shadow:0 1px 2px #000}
 </style>
 </head>
 <body>
 <div id="load"><h1>Pierrefeu</h1><p>Un petit village au cœur d'une grande forêt. Promène-toi, entre dans les maisons, salue les villageois.</p><div id="lbar"><div id="lfill"></div></div><div id="lpct">Chargement…</div><button id="go">Entrer au village</button></div>
 <canvas id="gl"></canvas>
-<div class="hud" id="topL"><div class="plate" id="place">Pierrefeu</div></div>
+<div class="hud" id="topL"><div class="plate" id="place">Pierrefeu</div><button class="plate" id="snd" style="pointer-events:auto;font:inherit;font-weight:900;font-size:12px">Son : oui</button></div>
 <div class="hud" id="inv"><div class="plate" id="gold">25 or</div><div class="plate" id="pots" style="display:none"></div></div>
 <div class="hud" id="map"><canvas id="mapc" width="236" height="236"></canvas></div>
 <div class="hud" id="act">
+ <button class="rb" id="bPow"><svg viewBox="0 0 64 64"><path d="M10 40 Q30 8 56 18 Q34 18 22 44 Z" fill="#fff" stroke="#08313f" stroke-width="3" stroke-linejoin="round"/><path d="M14 50 Q32 30 50 34" fill="none" stroke="#08313f" stroke-width="3" stroke-linecap="round"/></svg><div class="cd"></div></button>
+ <button class="rb" id="bChop">Couper</button>
  <button class="rb hide" id="bTalk">Parler</button>
  <button class="rb hide" id="bSit">S'asseoir</button>
  <button class="rb" id="bWave">Saluer</button>
@@ -55,6 +105,17 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-acti
 </div>
 <div class="hud" id="dlg"><div class="box"><div class="who" id="dWho"></div><div class="txt" id="dTxt"></div><div class="opts" id="dOpts"></div></div></div>
 <div class="hud" id="hint">Glisse à gauche pour marcher · glisse à droite pour tourner la caméra</div>
+<div class="hud plate" id="obj"><b>OBJECTIF</b><span id="objT"></span></div>
+<div class="hud plate" id="logs"><img id="logImg" alt=""><span id="logN">0</span></div>
+<div class="hud" id="hpw"><div id="hpf"></div></div>
+<div class="hud" id="timing"><div id="tzone"></div><div id="tperf"></div><div id="tneedle"></div></div>
+<div class="hud" id="think"></div>
+<div class="hud" id="big"></div>
+<div id="flash"></div>
+<div id="marker"><span id="mkT"></span><i></i></div>
+<div class="ov" id="loot"></div>
+<div class="ov" id="book"><div id="rays"></div><img id="bookImg" alt=""><div id="bookT"><small>POUVOIR ÉVEILLÉ</small><h2>LAME DE VENT</h2><p>Touche le bouton de vent : ta hache libère un croissant de vent qui tranche tout sur son passage. Ennemis… et arbres.</p></div><button class="ovbtn" id="bookGo" style="display:none">Essayer</button></div>
+<div class="ov" id="endc"></div>
 <div id="stick"><div id="knob"></div></div>
 <div class="hud" id="fps"></div>
 <script type="importmap">{"imports":{"three":"./lib/three/build/three.module.min.js","three/addons/":"./lib/three/examples/jsm/"}}</script>
