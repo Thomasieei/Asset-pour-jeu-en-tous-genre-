@@ -9,7 +9,7 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{height:100%;overflow:hidden;background:#2b1d12;color:#3a2412;font-family:"Trebuchet MS",ui-rounded,system-ui,sans-serif;overscroll-behavior:none}
-canvas#gl{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
+canvas#gl{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;display:block;touch-action:none}
 #load{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 40%,#5a3a1e,#1d130b 75%);color:#f6e3bf;text-align:center;padding:24px}
 #load h1{font-size:clamp(44px,13vw,84px);letter-spacing:.04em;color:#ffe3a0;text-shadow:0 3px 0 #7a4410,0 0 30px rgba(255,170,60,.5);font-weight:900}
 #load p{opacity:.85;max-width:340px;line-height:1.4}
@@ -50,8 +50,8 @@ canvas#gl{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch
 #bPow .cd{position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(10,30,40,.55) var(--p,0%),transparent 0)}
 #bChop{display:none;background:radial-gradient(circle at 35% 30%,#fff1b0,#ffb547);width:84px;height:84px}
 #timing{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 130px);width:min(70vw,300px);height:22px;border-radius:12px;background:#3a2412;border:3px solid #7a4a22;display:none;overflow:hidden}
-#tzone{position:absolute;top:0;bottom:0;left:40%;width:22%;background:rgba(110,220,90,.75)}
-#tperf{position:absolute;top:0;bottom:0;left:47%;width:8%;background:rgba(255,240,120,.95)}
+#tzone{position:absolute;top:0;bottom:0;left:34%;width:32%;background:rgba(110,220,90,.75)}
+#tperf{position:absolute;top:0;bottom:0;left:44%;width:12%;background:rgba(255,240,120,.95)}
 #tneedle{position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2px;background:#fff;box-shadow:0 0 6px #fff;left:0}
 #think{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 150px);width:min(88vw,460px);text-align:center;color:#fff;font-style:italic;font-weight:700;font-size:16px;text-shadow:0 2px 6px #000,0 0 2px #000;opacity:0;transition:opacity .5s}
 #big{left:0;right:0;top:34%;text-align:center;font-weight:900;font-size:clamp(38px,12vw,72px);color:#fff1d0;text-shadow:0 4px 0 #7a1a10,0 0 30px rgba(255,80,40,.8);opacity:0;transition:opacity .3s,transform .3s;transform:scale(.8)}
@@ -86,6 +86,37 @@ canvas#gl{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch
 #marker{position:fixed;z-index:9;pointer-events:none;color:#ffd24a;font-weight:900;font-size:13px;text-shadow:0 2px 3px #000;transform:translate(-50%,-100%);text-align:center;display:none}
 #marker i{display:block;width:0;height:0;margin:2px auto 0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:14px solid #ffd24a;filter:drop-shadow(0 2px 2px #000)}
 
+/* --- mobile HUD v2 --- */
+#bRun{display:none!important}
+#act{right:max(12px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 16px);width:200px;height:200px;display:block;pointer-events:none}
+#act .rb{position:absolute;pointer-events:auto;right:0;bottom:0}
+#act.off{display:none}
+#stick{display:block;opacity:.85;transition:opacity .2s}
+#stick.off{display:none}
+#stick.idle{opacity:.55}
+#inv{flex-wrap:wrap;max-width:60vw}
+#logs{position:static!important;display:none}
+#hpw{top:calc(env(safe-area-inset-top) + 96px)}
+#obj{top:calc(env(safe-area-inset-top) + 10px);max-width:calc(100vw - 520px);min-width:180px}
+#hint{top:auto;left:max(16px,env(safe-area-inset-left));transform:none;bottom:calc(env(safe-area-inset-bottom) + 170px);width:auto;max-width:44vw;text-align:left;font-size:13px}
+@media (orientation:portrait){
+ #map{width:96px;height:96px}
+ #obj{top:calc(env(safe-area-inset-top) + 122px);left:10px;right:10px;transform:none;max-width:none;min-width:0}
+ #timing{bottom:calc(env(safe-area-inset-bottom) + 250px)}
+ #think{bottom:calc(env(safe-area-inset-bottom) + 290px)}
+}
+@media (orientation:landscape) and (max-height:500px){
+ #map{width:92px;height:92px}
+ .plate{font-size:12px;padding:4px 9px}
+ #inv{top:calc(env(safe-area-inset-top) + 46px)}
+ #hpw{top:calc(env(safe-area-inset-top) + 84px)}
+ #dlg{width:min(60vw,520px)}
+ #dlg .txt{font-size:15px;min-height:0}
+ #timing{bottom:calc(env(safe-area-inset-bottom) + 40px)}
+ #think{bottom:calc(env(safe-area-inset-bottom) + 80px)}
+}
+
+#knob.run{background:radial-gradient(circle at 35% 30%,#fff1b0,#ff9a2a);box-shadow:0 0 18px rgba(255,150,40,.8)}
 #fps{right:10px;bottom:6px;color:#fff;font:12px monospace;text-shadow:0 1px 2px #000}
 </style>
 </head>
@@ -104,7 +135,7 @@ canvas#gl{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch
  <button class="rb big" id="bRun">Courir</button>
 </div>
 <div class="hud" id="dlg"><div class="box"><div class="who" id="dWho"></div><div class="txt" id="dTxt"></div><div class="opts" id="dOpts"></div></div></div>
-<div class="hud" id="hint">Glisse à gauche pour marcher · glisse à droite pour tourner la caméra</div>
+<div class="hud" id="hint">Joystick à gauche : un peu = marcher, plus loin = courir · glisse à droite pour tourner la vue</div>
 <div class="hud plate" id="obj"><b>OBJECTIF</b><span id="objT"></span></div>
 <div class="hud plate" id="logs"><img id="logImg" alt=""><span id="logN">0</span></div>
 <div class="hud" id="hpw"><div id="hpf"></div></div>
